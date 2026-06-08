@@ -1,0 +1,258 @@
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+
+pcall(function()
+    if CoreGui:FindFirstChild("VoidExternalLoader") then
+        CoreGui.VoidExternalLoader:Destroy()
+    end
+end)
+
+local loaderGui = Instance.new("ScreenGui")
+loaderGui.Name = "VoidExternalLoader"
+loaderGui.Parent = CoreGui
+loaderGui.IgnoreGuiInset = true
+loaderGui.ResetOnSpawn = false
+
+-- COLORS
+local BG = Color3.fromRGB(0,0,0)
+local CARD = Color3.fromRGB(18,18,24)
+local PANEL = Color3.fromRGB(28,28,38)
+
+local PURPLE = Color3.fromRGB(170, 0, 255)
+local PURPLE_SOFT = Color3.fromRGB(210, 120, 255)
+
+local WHITE = Color3.fromRGB(245,245,245)
+local DIM = Color3.fromRGB(35,20,45)
+
+local function round(obj,r)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0,r)
+    c.Parent = obj
+end
+
+local function stroke(obj,color,thickness,transparency)
+    local s = Instance.new("UIStroke")
+    s.Color = color
+    s.Thickness = thickness
+    s.Transparency = transparency or 0
+    s.Parent = obj
+    return s
+end
+
+-- BACKGROUND
+local bg = Instance.new("Frame",loaderGui)
+bg.Size = UDim2.new(1,0,1,0)
+bg.BackgroundColor3 = BG
+bg.BackgroundTransparency = 0.55
+bg.BorderSizePixel = 0
+
+-- MAIN CARD
+local loaderCard = Instance.new("Frame",bg)
+loaderCard.Size = UDim2.new(0,430,0,285)
+loaderCard.Position = UDim2.new(0.5,-215,0.5,-142)
+loaderCard.BackgroundColor3 = CARD
+loaderCard.BorderSizePixel = 0
+loaderCard.ClipsDescendants = true
+round(loaderCard,18)
+
+-- GLOW BORDER
+local loaderStroke = stroke(loaderCard,PURPLE,2,0)
+
+local wave = Instance.new("UIGradient")
+wave.Parent = loaderStroke
+wave.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0,PURPLE),
+    ColorSequenceKeypoint.new(0.5,PURPLE_SOFT),
+    ColorSequenceKeypoint.new(1,PURPLE)
+})
+
+task.spawn(function()
+    while loaderGui.Parent do
+        for i = 0,360,2 do
+            wave.Rotation = i
+            task.wait(0.01)
+        end
+    end
+end)
+
+-- GLOWING TOP LINE
+local glowLine = Instance.new("Frame",loaderCard)
+glowLine.Size = UDim2.new(1,0,0,2)
+glowLine.BackgroundColor3 = PURPLE
+glowLine.BorderSizePixel = 0
+
+-- TITLE
+local title = Instance.new("TextLabel",loaderCard)
+title.Size = UDim2.new(1,-40,0,36)
+title.Position = UDim2.new(0,20,0,24)
+title.BackgroundTransparency = 1
+title.Text = "VOID EXTERNAL"
+title.TextColor3 = PURPLE
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 29
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- SUBTITLE
+local subtitle = Instance.new("TextLabel",loaderCard)
+subtitle.Size = UDim2.new(1,-40,0,20)
+subtitle.Position = UDim2.new(0,20,0,60)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "INITIALIZING GAMING INTERFACE..."
+subtitle.TextColor3 = PURPLE_SOFT
+subtitle.Font = Enum.Font.GothamBold
+subtitle.TextSize = 12
+subtitle.TextXAlignment = Enum.TextXAlignment.Left
+
+-- DIVIDER
+local divider = Instance.new("Frame",loaderCard)
+divider.Size = UDim2.new(1,-40,0,1)
+divider.Position = UDim2.new(0,20,0,92)
+divider.BackgroundColor3 = PURPLE
+divider.BackgroundTransparency = 0.4
+divider.BorderSizePixel = 0
+
+-- MODULES
+local modules = {
+    "UI SYSTEM",
+    "VISUALS",
+    "ANIMATIONS"
+}
+
+local moduleFrames = {}
+
+for i,name in ipairs(modules) do
+
+    local box = Instance.new("Frame",loaderCard)
+    box.Size = UDim2.new(0,120,0,68)
+    box.Position = UDim2.new(0,20+((i-1)*135),0,112)
+    box.BackgroundColor3 = PANEL
+    box.BorderSizePixel = 0
+    round(box,10)
+
+    stroke(box,PURPLE,1,0.35)
+
+    local label = Instance.new("TextLabel",box)
+    label.Size = UDim2.new(1,-16,0,18)
+    label.Position = UDim2.new(0,8,0,9)
+    label.BackgroundTransparency = 1
+    label.Text = name
+    label.TextColor3 = WHITE
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 10
+    label.TextXAlignment = Enum.TextXAlignment.Left
+
+    local status = Instance.new("TextLabel",box)
+    status.Size = UDim2.new(1,-16,0,18)
+    status.Position = UDim2.new(0,8,0,30)
+    status.BackgroundTransparency = 1
+    status.Text = "Waiting"
+    status.TextColor3 = PURPLE
+    status.Font = Enum.Font.GothamBold
+    status.TextSize = 12
+    status.TextXAlignment = Enum.TextXAlignment.Left
+
+    local miniBack = Instance.new("Frame",box)
+    miniBack.Size = UDim2.new(1,-16,0,4)
+    miniBack.Position = UDim2.new(0,8,1,-12)
+    miniBack.BackgroundColor3 = DIM
+    miniBack.BorderSizePixel = 0
+    miniBack.ClipsDescendants = true
+    round(miniBack,20)
+
+    local miniFill = Instance.new("Frame",miniBack)
+    miniFill.Size = UDim2.new(0,0,1,0)
+    miniFill.BackgroundColor3 = PURPLE
+    miniFill.BorderSizePixel = 0
+    round(miniFill,20)
+
+    table.insert(moduleFrames,{
+        status = status,
+        fill = miniFill
+    })
+end
+
+-- MAIN BAR
+local barBack = Instance.new("Frame",loaderCard)
+barBack.Size = UDim2.new(1,-40,0,12)
+barBack.Position = UDim2.new(0,20,1,-52)
+barBack.BackgroundColor3 = DIM
+barBack.BorderSizePixel = 0
+barBack.ClipsDescendants = true
+round(barBack,20)
+
+local barFill = Instance.new("Frame",barBack)
+barFill.Size = UDim2.new(0,0,1,0)
+barFill.BackgroundColor3 = PURPLE
+barFill.BorderSizePixel = 0
+round(barFill,20)
+
+local gradient = Instance.new("UIGradient",barFill)
+gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0,PURPLE),
+    ColorSequenceKeypoint.new(0.5,PURPLE_SOFT),
+    ColorSequenceKeypoint.new(1,PURPLE)
+})
+
+local percentLabel = Instance.new("TextLabel",loaderCard)
+percentLabel.Size = UDim2.new(0,55,0,20)
+percentLabel.Position = UDim2.new(1,-75,1,-36)
+percentLabel.BackgroundTransparency = 1
+percentLabel.Text = "0%"
+percentLabel.TextColor3 = PURPLE
+percentLabel.Font = Enum.Font.GothamBold
+percentLabel.TextSize = 13
+percentLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+-- LOADING ANIMATION
+task.spawn(function()
+
+    local totalTime = 30
+    local fastTime = 10
+
+    local startTime = os.clock()
+
+    while true do
+
+        local elapsed = os.clock() - startTime
+
+        local progress
+
+        if elapsed <= fastTime then
+            progress = elapsed / fastTime * 0.95
+        else
+            progress = 0.95 + ((elapsed - fastTime) / (totalTime - fastTime)) * 0.05
+        end
+
+        progress = math.clamp(progress,0,1)
+
+        barFill.Size = UDim2.new(progress,0,1,0)
+
+        percentLabel.Text = math.floor(progress * 100) .. "%"
+
+        for i,mod in ipairs(moduleFrames) do
+
+            if progress * 100 > i * 30 then
+
+                mod.status.Text = "Active"
+
+                mod.fill.Size = UDim2.new(1,0,1,0)
+
+            else
+
+                mod.status.Text = "Loading"
+
+                mod.fill.Size = UDim2.new(progress,0,1,0)
+
+            end
+        end
+
+        if elapsed >= totalTime then
+            break
+        end
+
+        task.wait(0.03)
+    end
+
+    percentLabel.Text = "100%"
+
+end)
